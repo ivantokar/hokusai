@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Building on macOS with current Homebrew failed with `'vips/vips.h' file not found`: `vips.pc` requires
+  `libarchive`, which is keg-only. The installation steps now set `PKG_CONFIG_PATH` for it, and so do
+  the macOS CI and release binary jobs.
+
 ## [2.2.3] - 2026-12-28
 
 Swift Package Index metadata and wider release testing (#187). The library API and behaviour are

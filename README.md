@@ -42,6 +42,8 @@ The adapters are thin: they connect a web framework to the core library and chan
 ```bash
 # macOS
 brew install vips cairo pkg-config
+# Homebrew's libvips needs libarchive, which is keg-only: let pkg-config find it
+export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:$PKG_CONFIG_PATH"
 
 # Debian 13 / Ubuntu 25.10+ (distro libvips 8.16+)
 sudo apt update
