@@ -33,7 +33,7 @@ The adapters are thin: they connect a web framework to the core library and chan
 
 ## Requirements
 
-- Swift 6.0+ (tested with Swift 6.0 and 6.4)
+- Swift 6.0+ (releases are tested with Swift 6.0, 6.2, 6.3 and 6.4)
 - macOS 13+ or Linux
 - libvips 8.16+ (older versions are rejected at compile time)
 - Cairo 1.16+ with PDF surface support
@@ -52,15 +52,22 @@ Ubuntu 24.04 LTS (libvips 8.15) and Debian 12 ship a libvips older than 8.16, so
 
 Hokusai links libvips and Cairo only. Codecs, Pango and fontconfig come with whatever libvips build you install, so format support (HEIF/AVIF, JPEG XL, PDF and SVG input, text rendering) depends on how that libvips was compiled. Run `hokusai info` to see what your runtime can do.
 
-What CI proves on every pull request:
+What CI tests:
 
-| Job | Swift | libvips | Cairo | Purpose |
-| --- | --- | --- | --- | --- |
-| Linux baseline | 6.0 | 8.16.1 | 1.16 | The minimum contract builds and passes |
-| Linux current | 6.4 | 8.18.7 | current | Newest toolchain and native stack, with HEIF/AVIF, JPEG XL, palette PNG, PDF and SVG input, and text |
-| macOS current | 6.4 | Homebrew | Homebrew | macOS with the same suite |
+| Job | Swift | libvips | Cairo | Runs on | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| Linux current | 6.4 | 8.18.7 | 1.18 (Ubuntu 24.04) | pull requests, releases | Newest toolchain and native stack, with HEIF/AVIF, JPEG XL, palette PNG, PDF and SVG input, and text |
+| Linux baseline | 6.0 | 8.16.1 | 1.16 (Ubuntu 22.04) | merges to main, releases | The minimum contract builds and passes |
+| Linux release | 6.2, 6.3 | 8.18.7 | 1.18 (Ubuntu 24.04) | releases | The other recent compilers |
+| macOS current | 6.4 | Homebrew | Homebrew | merges to main, releases | macOS with the same suite |
+
+"Releases" are `v*` tags and manual runs.
 
 Each job prints the versions it used and fails if they are below the baseline, and the current jobs list the capabilities they must have, so a broken native install fails instead of silently skipping optional tests.
+
+### Swift Package Index
+
+The [Swift Package Index build results](https://swiftpackageindex.com/ivantokar/hokusai/builds) show failures for Hokusai, including on macOS and Linux. The builds stop at missing native headers (`vips/vips.h`, `cairo/cairo-pdf.h`): the index builders do not install libvips or Cairo, and a package cannot ask for them. The table above is what has been tested. iOS, tvOS, watchOS, visionOS, Android and Wasm are not supported platforms.
 
 ## Installation
 
