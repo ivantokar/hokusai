@@ -188,6 +188,11 @@ jobs:
           HOMEBREW_NO_ENV_HINTS: "1"
         run: brew install vips cairo pkg-config
 
+      # Homebrew's vips.pc requires libarchive, which is keg-only, so pkg-config (and SwiftPM)
+      # cannot find it on its own.
+      - name: Let pkg-config find libarchive
+        run: echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig" >> "$GITHUB_ENV"
+
       - name: Report native versions
         run: .github/scripts/report-native.sh
 
