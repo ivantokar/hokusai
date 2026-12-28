@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-28
+
+Swift Package Index metadata and wider release testing (#187). The library API and behaviour are
+unchanged.
+
+### Added
+
+- `.spi.yml`, which links the documentation site from the Swift Package Index page.
+- Release and manual CI runs also build and test on Linux with Swift 6.2 and 6.3, next to 6.0 and 6.4.
+
+### Known limitations
+
+- Swift Package Index shows failed builds for Hokusai: its builders do not have the libvips and Cairo
+  headers. This says nothing about compatibility with a platform or a Swift version; see
+  "Swift Package Index" in the README.
+
 ## [2.2.2] - 2026-11-06
 
 Fixes for vector PDF documents and spooled uploads (#158, #159, #160).

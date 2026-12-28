@@ -8,7 +8,7 @@ name: CI
 # the build jobs, a draft skips them until it is marked ready, and a ready pull
 # request runs Linux with Swift 6.4 and libvips 8.18. The merge to main then runs
 # what the pull request did not: Linux with the Swift 6.0 baseline and macOS. A tag
-# and a manual run build the whole matrix. The single required check is `CI
+# and a manual run build the whole matrix, which adds Linux with Swift 6.2 and 6.3. The single required check is `CI
 # complete`, which passes when nothing it waits on failed; a skipped job counts as
 # passing.
 on:
@@ -31,7 +31,8 @@ concurrency:
 
 # Support matrix (#49): the baseline job proves the minimum contract
 # (Swift 6.0, libvips 8.16, Cairo 1.16); the current jobs cover Swift 6.4 and
-# current native libraries on Linux and macOS.
+# current native libraries on Linux and macOS. The release legs cover the other recent
+# compilers (6.2, 6.3) with current native libraries.
 jobs:
   changes:
     name: Changed files
@@ -48,14 +49,16 @@ jobs:
       # changes always count as code. Anything that is not a pull request builds.
       # Which Linux legs run: a pull request gets the current toolchain, the merge to main gets
       # the Swift 6.0 baseline that the pull request did not run (with macOS), and a tag or a
-      # manual run gets both.
+      # manual run gets both plus the release legs (Swift 6.2 and 6.3).
       - id: filter
         run: |
           baseline='{"name":"baseline","swift":"6.0","distro":"jammy","vips":"8.16.1","expect":"text,pdfInput,pdfOutput,svgInput,tiff","extra-packages":""}'
           current='{"name":"current","swift":"6.4","distro":"noble","vips":"8.18.7","expect":"text,pdfInput,pdfOutput,svgInput,avif,heif,gif,tiff,palette","extra-packages":"libjxl-dev libhwy-dev libimagequant-dev libcgif-dev libheif-plugin-aomenc libheif-plugin-dav1d"}'
+          swift62='{"name":"release","swift":"6.2","distro":"noble","vips":"8.18.7","expect":"text,pdfInput,pdfOutput,svgInput,avif,heif,gif,tiff,palette","extra-packages":"libjxl-dev libhwy-dev libimagequant-dev libcgif-dev libheif-plugin-aomenc libheif-plugin-dav1d"}'
+          swift63='{"name":"release","swift":"6.3","distro":"noble","vips":"8.18.7","expect":"text,pdfInput,pdfOutput,svgInput,avif,heif,gif,tiff,palette","extra-packages":"libjxl-dev libhwy-dev libimagequant-dev libcgif-dev libheif-plugin-aomenc libheif-plugin-dav1d"}'
           case "${{ github.event_name }}:${{ github.ref }}" in
             pull_request:*) echo "linux=[$current]" >> "$GITHUB_OUTPUT" ;;
-            push:refs/tags/*|workflow_dispatch:*) echo "linux=[$baseline,$current]" >> "$GITHUB_OUTPUT" ;;
+            push:refs/tags/*|workflow_dispatch:*) echo "linux=[$baseline,$swift62,$swift63,$current]" >> "$GITHUB_OUTPUT" ;;
             *) echo "linux=[$baseline]" >> "$GITHUB_OUTPUT" ;;
           esac
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
