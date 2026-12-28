@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.2.4] - 2026-12-28
+
+A macOS build fix; it includes everything listed under 2.2.3, which was tagged but has no GitHub
+Release because its macOS CI job failed. The library API and behaviour are unchanged.
+
 ### Fixed
 
 - Building on macOS with current Homebrew failed with `'vips/vips.h' file not found`: `vips.pc` requires
